@@ -302,3 +302,18 @@ def test_siapkan_judul_dan_url_berspasi_dirapikan():
     hasil = muat_data.siapkan(d).set_index("id")
     assert hasil.loc[3, "judul"] == "[SALAH] Video Vaksin Mengandung Chip"
     assert hasil.loc[3, "url"] == "https://turnbackhoax.id/articles/3"
+
+
+def test_urai_rss_artikel_sama_dengan_parameter_pelacak_cukup_sekali():
+    xml = (
+        "<rss><channel>"
+        "<item><title>a</title><link>https://x/articles/5-a</link></item>"
+        "<item><title>a</title><link>https://x/articles/5-a?utm_source=rss</link></item>"
+        "<item><title>Tentang</title><link>https://x/tentang</link></item>"
+        "<item><title>Kontak</title><link>https://x/kontak</link></item>"
+        "<item><title>b</title><link>https://x/articles/7-b</link></item>"
+        "</channel></rss>"
+    )
+    df = muat_data.urai_rss(xml)
+    assert df["id"].tolist() == [5, -1, -1, 7]
+    assert df["url"].iloc[0] == "https://x/articles/5-a"
