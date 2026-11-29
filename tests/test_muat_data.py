@@ -1,6 +1,7 @@
 """Uji pemuatan data dan RSS (src/muat_data.py) dengan data buatan; satu tes membaca CSV arsip di repo."""
 
 import pandas as pd
+import pytest
 
 from src import muat_data
 
@@ -317,3 +318,8 @@ def test_urai_rss_artikel_sama_dengan_parameter_pelacak_cukup_sekali():
     df = muat_data.urai_rss(xml)
     assert df["id"].tolist() == [5, -1, -1, 7]
     assert df["url"].iloc[0] == "https://x/articles/5-a"
+
+
+@pytest.mark.parametrize("kategori", ["-", "—", "n/a", "N/A", "null", "None", " NA "])
+def test_rapikan_kategori_tanda_kosong_jadi_lainnya(kategori):
+    assert muat_data.rapikan_kategori(kategori) == "Lainnya"

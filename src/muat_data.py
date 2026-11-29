@@ -72,7 +72,8 @@ def rapikan_kategori(kategori: str) -> str:
     """Kategori kosong atau 'Other' -> 'Lainnya'; kapitalisasi disamakan."""
     # Spasi ganda ("Sosial  Budaya") dari suntingan manual jangan sampai jadi kategori terpisah.
     k = " ".join(_teks(kategori).split())
-    if not k or k.lower() in {"other", "uncategorized", "lainnya", "nan"}:
+    # Tanda "tidak ada" dari spreadsheet ("-", "n/a", "null") dulu menjadi kategori sendiri di grafik.
+    if not k or k.lower() in {"other", "uncategorized", "lainnya", "nan", "none", "null", "n/a", "na", "-", "--", "—"}:
         return "Lainnya"
     # "KESEHATAN", "kesehatan", dan "Kesehatan" harus jadi satu kategori, bukan tiga.
     return k[:1].upper() + k[1:].lower()
