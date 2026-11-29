@@ -86,6 +86,12 @@ def _ke_tanggal_wib(kolom: pd.Series) -> pd.Series:
     error, dan campuran tanggal biasa dengan tanggal berzona diam-diam menjadi NaT lalu dibuang.
     """
     def satu(v):
+        # Tanggal gaya Indonesia "05/11/2026" (5 November, seperti di situs) dulu dibaca gaya Amerika
+        # sebagai 11 Mei; "31/12/2025" malah jadi kosong. Ubah lebih dulu ke bentuk ISO.
+        if isinstance(v, str):
+            m = re.fullmatch(r"\s*(\d{1,2})/(\d{1,2})/(\d{4})\s*", v)
+            if m:
+                v = f"{m.group(3)}-{int(m.group(2)):02d}-{int(m.group(1)):02d}"
         try:
             t = pd.Timestamp(v)
         except (TypeError, ValueError, OverflowError):

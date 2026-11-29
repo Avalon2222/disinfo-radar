@@ -323,3 +323,8 @@ def test_urai_rss_artikel_sama_dengan_parameter_pelacak_cukup_sekali():
 @pytest.mark.parametrize("kategori", ["-", "—", "n/a", "N/A", "null", "None", " NA "])
 def test_rapikan_kategori_tanda_kosong_jadi_lainnya(kategori):
     assert muat_data.rapikan_kategori(kategori) == "Lainnya"
+
+
+def test_tanggal_gaya_indonesia_dibaca_hari_dulu_baru_bulan():
+    hasil = muat_data._ke_tanggal_wib(pd.Series(["05/11/2026", "31/12/2025", "2026-11-05", "5/1/2026"]))
+    assert hasil.dt.strftime("%Y-%m-%d").tolist() == ["2026-11-05", "2025-12-31", "2026-11-05", "2026-01-05"]
