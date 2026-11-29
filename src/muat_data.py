@@ -188,6 +188,9 @@ def urai_rss(teks_xml: str) -> pd.DataFrame:
     # (tautan sama) dulu tampil dua baris di tabel "Terbaru".
     df = df[df["judul"] != ""]
     df = df[(df["url"] == "") | ~df["url"].duplicated()]
+    # Artikel yang sama dengan tautan berbeda (parameter pelacak ?utm_source=rss) juga cukup satu
+    # baris; item tanpa nomor artikel (id -1) tetap dibiarkan karena bukan artikel yang sama.
+    df = df[(df["id"] < 0) | ~df["id"].duplicated()]
     return df.reset_index(drop=True)
 
 
