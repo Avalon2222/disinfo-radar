@@ -341,3 +341,16 @@ def test_platform_per_tahun_batas_kata():
     assert per == {(2022, "Facebook"): 1, (2022, "WhatsApp"): 1, (2023, "TikTok"): 1, (2023, "WhatsApp"): 1,
                    (2023, "X / Twitter"): 1}
     assert analisis.platform_per_tahun(d.iloc[0:0]).empty
+
+
+def test_tokoh_dicatut_alias_dan_batas_kata():
+    d = pd.DataFrame({"judul": [
+        "[SALAH] Jokowi Bagikan Uang", "[SALAH] Video Joko Widodo dan Prabowo", "[SALAH] Prabowo Umumkan Libur",
+        "[SALAH] Gempa di Puanlaut",  # bukan Puan
+    ]})
+    hasil = analisis.tokoh_dicatut(d, n=None)
+    assert list(hasil["tokoh"]) == ["Joko Widodo", "Prabowo Subianto"]
+    assert list(hasil["artikel"]) == [2, 2]
+    assert hasil.loc[0, "persen"] == 50.0
+    assert analisis.tokoh_dicatut(d, n=1)["tokoh"].tolist() == ["Joko Widodo"]
+    assert analisis.tokoh_dicatut(d.iloc[0:0]).empty

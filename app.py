@@ -221,6 +221,20 @@ with tab_radar:
         fig.update_layout(yaxis=dict(autorange="reversed", title=None), showlegend=False)
         st.plotly_chart(rapikan(fig, 520), width="stretch")
 
+    st.subheader("Nama siapa yang paling sering dicatut?")
+    tokoh = analisis.tokoh_dicatut(df_wc, n=10)
+    if tokoh.empty:
+        st.caption("Tidak ada tokoh dari daftar yang disebut di periode ini.")
+    else:
+        fig = px.bar(tokoh, x="artikel", y="tokoh", orientation="h", color_discrete_sequence=[WARNA_UTAMA],
+                     text=tokoh["persen"].map(lambda v: f"{v:.1f}%"),
+                     title=f"Tokoh publik yang disebut di judul ({jendela.lower()})")
+        fig.update_layout(yaxis=dict(autorange="reversed", title=None), xaxis_title="artikel", showlegend=False)
+        fig.update_traces(textposition="outside", cliponaxis=False)
+        st.plotly_chart(rapikan(fig, 380), width="stretch")
+        st.caption("Disebut di judul cek fakta bukan berarti tokoh itu menyebar hoaks; sering justru namanya yang dicatut "
+                   "(foto/video palsu, kutipan karangan, akun penipuan atas namanya).")
+
     st.subheader("🔴 Terbaru dari Turnbackhoax (RSS live)")
     kunci_waktu = datetime.utcnow().strftime("%Y-%m-%d %H:") + str(datetime.utcnow().minute // 30)
     rss = ambil_rss(kunci_waktu)
