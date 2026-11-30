@@ -318,3 +318,13 @@ def test_batas_berzona_waktu_disamakan_ke_wib(df):
     tren = analisis.tren_bulanan(df, "kategori", mulai=batas_utc)
     pd.testing.assert_frame_equal(tren, analisis.tren_bulanan(df, "kategori", mulai=batas_naif))
     assert len(tren) > 0
+
+
+def test_cari_artikel_semua_kata_di_judul_atau_ringkasan(df):
+    d = df.assign(ringkasan=df["id"].map({0: "Faktanya klaim chip tidak berdasar"}).fillna(""))
+    hasil = analisis.cari_artikel(d, "vaksin CHIP")
+    assert set(hasil["judul"]) == {"[SALAH] Vaksin Covid Mengandung Chip Pelacak", "[SALAH] Vaksin Sinovac Berisi Microchip",
+                                   "[SALAH] Chip Vaksin Dikendalikan Sinyal 5G"}
+    assert list(analisis.cari_artikel(d, "berdasar")["id"]) == [0]
+    assert analisis.cari_artikel(d, "vaksin tsunami").empty
+    assert len(analisis.cari_artikel(d, "  ")) == len(d)

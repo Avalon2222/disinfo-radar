@@ -318,3 +318,25 @@ def kata_dikenali(model: ModelTopik, klaim: str) -> list[str]:
     kosakata = model.vectorizer.vocabulary_
     # Kata yang diulang di klaim ("vaksin ... vaksin") cukup ditampilkan sekali.
     return list(dict.fromkeys(t for t in teks.bersihkan_judul(klaim).split() if t in kosakata))
+
+
+# ----------------------------------------------------------------------------
+# 6. Pencarian teks dan sebutan
+# ----------------------------------------------------------------------------
+def cari_artikel(df: pd.DataFrame, kata: str, kolom: tuple[str, ...] = ("judul", "ringkasan")) -> pd.DataFrame:
+    """Artikel yang memuat SEMUA kata (tidak peka huruf besar-kecil) di judul atau ringkasan.
+
+    "vaksin chip" menemukan "Vaksin Covid Mengandung Chip Pelacak" walau kedua kata tidak berdampingan.
+    Teks kosong mengembalikan semua artikel.
+    """
+    potongan = str(kata or "").lower().split()
+    if not potongan:
+        return df.copy()
+    ada = [k for k in kolom if k in df.columns]
+    if not ada:
+        return df.iloc[0:0].copy()
+    gabung = df[ada].fillna("").astype(str).agg(" ".join, axis=1).str.lower()
+    topeng = pd.Series(True, index=df.index)
+    for p in potongan:
+        topeng &= gabung.str.contains(p, regex=False)
+    return df[topeng].copy()
