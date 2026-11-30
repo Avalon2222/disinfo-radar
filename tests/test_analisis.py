@@ -328,3 +328,16 @@ def test_cari_artikel_semua_kata_di_judul_atau_ringkasan(df):
     assert list(analisis.cari_artikel(d, "berdasar")["id"]) == [0]
     assert analisis.cari_artikel(d, "vaksin tsunami").empty
     assert len(analisis.cari_artikel(d, "  ")) == len(d)
+
+
+def test_platform_per_tahun_batas_kata():
+    d = pd.DataFrame({
+        "tanggal": pd.to_datetime(["2022-01-01", "2022-05-01", "2023-01-01", "2023-02-01", "2023-03-01"]),
+        "judul": ["[PENIPUAN] Lowongan lewat WA dan Facebook", "[SALAH] Gempa di Jawa Barat",
+                  "[SALAH] Video TikTok diklaim di WhatsApp", "[SALAH] Sri Sultan Hamengkubuwono X", "[SALAH] Akun X palsu Gubernur"],
+    })
+    hasil = analisis.platform_per_tahun(d)
+    per = {(r.tahun, r.platform): r.artikel for r in hasil.itertuples()}
+    assert per == {(2022, "Facebook"): 1, (2022, "WhatsApp"): 1, (2023, "TikTok"): 1, (2023, "WhatsApp"): 1,
+                   (2023, "X / Twitter"): 1}
+    assert analisis.platform_per_tahun(d.iloc[0:0]).empty

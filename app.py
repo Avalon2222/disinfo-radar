@@ -496,6 +496,15 @@ with tab_modus:
         fig.update_layout(xaxis=dict(dtick=1, title=None), yaxis_title="% artikel", bargap=0.2)
         st.plotly_chart(rapikan(fig, 400), width="stretch")
 
+    plat = analisis.platform_per_tahun(df)
+    if not plat.empty:
+        fig = px.line(plat, x="tahun", y="artikel", color="platform", markers=True,
+                      title="Platform yang disebut di judul, per tahun")
+        fig.update_layout(xaxis=dict(dtick=1, title=None), yaxis_title="artikel", legend_title=None)
+        st.plotly_chart(rapikan(fig, 360), width="stretch")
+        st.caption("Dari kata di judul (WhatsApp/WA, Facebook/FB, TikTok, ...). Banyak hoaks tidak menyebut platformnya, "
+                   "jadi angka ini batas bawah.")
+
     thn_kat = df.pivot_table(index="kategori", columns="tahun", values="id", aggfunc="count", fill_value=0)
     thn_kat = thn_kat.div(thn_kat.sum(axis=0), axis=1) * 100
     thn_kat = thn_kat.loc[thn_kat.sum(axis=1).sort_values(ascending=False).index]
