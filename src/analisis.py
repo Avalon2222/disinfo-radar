@@ -371,3 +371,39 @@ def platform_per_tahun(df: pd.DataFrame) -> pd.DataFrame:
         for th, n in tahun[cocok].dropna().astype(int).value_counts().items():
             baris.append({"tahun": int(th), "platform": nama, "artikel": int(n)})
     return pd.DataFrame(baris, columns=kolom).sort_values(["tahun", "platform"]).reset_index(drop=True)
+
+
+# Tokoh publik yang namanya sering dicatut di judul hoaks. Pola memakai batas kata dan grup non-tangkap.
+POLA_TOKOH = {
+    "Joko Widodo": r"\b(?:jokowi|joko widodo)\b",
+    "Prabowo Subianto": r"\bprabowo\b",
+    "Anies Baswedan": r"\banies\b",
+    "Gibran Rakabuming": r"\bgibran\b",
+    "Ganjar Pranowo": r"\bganjar\b",
+    "Megawati Soekarnoputri": r"\bmegawati\b",
+    "Purbaya Yudhi Sadewa": r"\bpurbaya\b",
+    "Mahfud MD": r"\bmahfud\b",
+    "Basuki T. Purnama (Ahok)": r"\b(?:ahok|basuki tjahaja)\b",
+    "Sri Mulyani": r"\bsri mulyani\b",
+    "Puan Maharani": r"\bpuan\b",
+    "Luhut B. Pandjaitan": r"\bluhut\b",
+    "Susilo Bambang Yudhoyono": r"\b(?:sby|susilo bambang)\b",
+    "Listyo Sigit (Kapolri)": r"\b(?:listyo sigit|kapolri)\b",
+}
+
+
+def tokoh_dicatut(df: pd.DataFrame, n: int | None = 10) -> pd.DataFrame:
+    """Tokoh publik yang paling sering disebut di judul artikel cek fakta, dengan porsi terhadap semua artikel.
+
+    Satu artikel dihitung sekali per tokoh. Tokoh yang tidak pernah disebut tidak ditampilkan.
+    """
+    kolom = ["tokoh", "artikel", "persen"]
+    if df.empty:
+        return pd.DataFrame(columns=kolom)
+    judul = df["judul"].fillna("").astype(str).str.lower()
+    baris = [{"tokoh": nama, "artikel": int(judul.str.contains(pola, regex=True).sum())} for nama, pola in POLA_TOKOH.items()]
+    hasil = pd.DataFrame(baris, columns=["tokoh", "artikel"])
+    hasil = hasil[hasil["artikel"] > 0]
+    hasil["persen"] = (100 * hasil["artikel"] / len(df)).round(1)
+    hasil = hasil.sort_values(["artikel", "tokoh"], ascending=[False, True], kind="mergesort").reset_index(drop=True)
+    return hasil if n is None else hasil.head(max(n, 0))
