@@ -551,8 +551,9 @@ Yang **tidak** ada di sini: isi lengkap artikel, gambar, dan penjelasan pemeriks
 Rincian lisensi dan keterbatasan ada di [`data/SUMBER_DATA.md`](https://github.com/Avalon2222/disinfo-radar/blob/main/data/SUMBER_DATA.md).
 """
     )
-    cari = st.text_input("Cari di judul", placeholder="misal: pertalite")
-    tampil = df if not cari.strip() else df[df["judul_bersih"].str.contains(cari.strip(), case=False, regex=False)]
+    cari = st.text_input("Cari di judul atau ringkasan", placeholder="misal: pertalite, vaksin chip",
+                         help="Semua kata harus muncul, urutannya bebas.")
+    tampil = analisis.cari_artikel(df, cari)
     st.markdown(f"**{len(tampil):,} artikel** dalam filter saat ini" + (f" yang memuat \"{cari.strip()}\"" if cari.strip() else ""))
     tabel = tautan_judul(tampil)
     tabel.insert(4, "Topik", tampil["topik"].values)
