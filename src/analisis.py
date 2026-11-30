@@ -340,3 +340,34 @@ def cari_artikel(df: pd.DataFrame, kata: str, kolom: tuple[str, ...] = ("judul",
     for p in potongan:
         topeng &= gabung.str.contains(p, regex=False)
     return df[topeng].copy()
+
+
+# Platform yang disebut di judul. Pola memakai batas kata supaya "wa" tidak cocok dengan "Jawa".
+# "X" polos sengaja tidak dipakai (bentrok dengan "Hamengkubuwono X"); hanya "akun X"/"Twitter".
+POLA_PLATFORM = {
+    "WhatsApp": r"\b(?:whatsapp|wa)\b",
+    "Facebook": r"\b(?:facebook|fb|messenger)\b",
+    "TikTok": r"\btiktok\b",
+    "Instagram": r"\b(?:instagram|ig)\b",
+    "YouTube": r"\byoutube\b",
+    "X / Twitter": r"\b(?:twitter|akun x)\b",
+    "Telegram": r"\btelegram\b",
+}
+
+
+def platform_per_tahun(df: pd.DataFrame) -> pd.DataFrame:
+    """Jumlah artikel per tahun yang menyebut tiap platform di judul (satu artikel bisa menyebut beberapa).
+
+    Kolom: tahun, platform, artikel. Platform yang tidak pernah disebut tidak muncul.
+    """
+    kolom = ["tahun", "platform", "artikel"]
+    if df.empty:
+        return pd.DataFrame(columns=kolom)
+    judul = df["judul"].fillna("").astype(str).str.lower()
+    tahun = pd.to_datetime(df["tanggal"], errors="coerce").dt.year
+    baris = []
+    for nama, pola in POLA_PLATFORM.items():
+        cocok = judul.str.contains(pola, regex=True)
+        for th, n in tahun[cocok].dropna().astype(int).value_counts().items():
+            baris.append({"tahun": int(th), "platform": nama, "artikel": int(n)})
+    return pd.DataFrame(baris, columns=kolom).sort_values(["tahun", "platform"]).reset_index(drop=True)
