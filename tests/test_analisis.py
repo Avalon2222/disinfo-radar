@@ -354,3 +354,21 @@ def test_tokoh_dicatut_alias_dan_batas_kata():
     assert hasil.loc[0, "persen"] == 50.0
     assert analisis.tokoh_dicatut(d, n=1)["tokoh"].tolist() == ["Joko Widodo"]
     assert analisis.tokoh_dicatut(d.iloc[0:0]).empty
+
+
+def test_tren_tokoh_per_bulan_dan_isi_nol():
+    d = pd.DataFrame({
+        "id": range(4), "tanggal": ["2024-01-05", "2024-01-20", "2024-03-02", "2024-03-09"],
+        "judul": ["[SALAH] Video Jokowi Joget", "[SALAH] Prabowo Bagi Uang", "[SALAH] Jokowi dan Prabowo Bertemu", "[SALAH] Banjir"],
+        "label": ["SALAH"] * 4, "kategori": ["Politik"] * 4, "ringkasan": [""] * 4, "url": ["u"] * 4,
+    })
+    hasil = analisis.tren_tokoh(muat_data.siapkan(d), ["Joko Widodo", "Prabowo Subianto"])
+    assert list(hasil.columns) == ["Joko Widodo", "Prabowo Subianto"]
+    assert len(hasil) == 3                         # Jan, Feb (kosong), Mar
+    assert list(hasil["Joko Widodo"]) == [1, 0, 1]
+    assert list(hasil["Prabowo Subianto"]) == [1, 0, 1]
+
+
+def test_tren_tokoh_nama_tidak_dikenal(df):
+    with pytest.raises(ValueError, match="tidak dikenal"):
+        analisis.tren_tokoh(df, ["Tokoh Fiktif"])
