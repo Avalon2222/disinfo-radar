@@ -407,3 +407,20 @@ def tokoh_dicatut(df: pd.DataFrame, n: int | None = 10) -> pd.DataFrame:
     hasil["persen"] = (100 * hasil["artikel"] / len(df)).round(1)
     hasil = hasil.sort_values(["artikel", "tokoh"], ascending=[False, True], kind="mergesort").reset_index(drop=True)
     return hasil if n is None else hasil.head(max(n, 0))
+
+
+def tren_tokoh(df: pd.DataFrame, tokoh: list[str]) -> pd.DataFrame:
+    """Jumlah judul per bulan yang menyebut tiap tokoh (nama kunci dari ``POLA_TOKOH``), untuk dibandingkan.
+
+    Bulan tanpa sebutan diisi 0 agar garisnya tidak putus. Nama yang tidak ada di ``POLA_TOKOH`` ditolak.
+    """
+    asing = [t for t in tokoh if t not in POLA_TOKOH]
+    if asing:
+        raise ValueError(f"Tokoh tidak dikenal: {', '.join(asing)}")
+    if df.empty or df["bulan"].isna().all() or not tokoh:
+        return pd.DataFrame()
+    judul = df["judul"].fillna("").astype(str).str.lower()
+    hasil = {t: df.loc[judul.str.contains(POLA_TOKOH[t], regex=True)].groupby("bulan").size() for t in tokoh}
+    out = pd.DataFrame(hasil).reindex(columns=tokoh).fillna(0).astype(int)
+    semua_bulan = pd.date_range(df["bulan"].min(), df["bulan"].max(), freq="MS")
+    return out.reindex(semua_bulan, fill_value=0).rename_axis("bulan")

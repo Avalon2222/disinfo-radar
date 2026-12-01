@@ -234,6 +234,15 @@ with tab_radar:
         st.plotly_chart(rapikan(fig, 380), width="stretch")
         st.caption("Disebut di judul cek fakta bukan berarti tokoh itu menyebar hoaks; sering justru namanya yang dicatut "
                    "(foto/video palsu, kutipan karangan, akun penipuan atas namanya).")
+        pilih_tokoh = st.multiselect("Bandingkan tokoh dari waktu ke waktu", list(analisis.POLA_TOKOH),
+                                     default=list(tokoh["tokoh"].head(2)), max_selections=4, key="banding_tokoh")
+        if pilih_tokoh:
+            tt = analisis.tren_tokoh(df, pilih_tokoh)
+            if not tt.empty:
+                fig = px.line(tt.reset_index().melt("bulan", var_name="Tokoh", value_name="Artikel"),
+                              x="bulan", y="Artikel", color="Tokoh", title="Sebutan di judul cek fakta per bulan")
+                fig.update_layout(xaxis_title=None)
+                st.plotly_chart(rapikan(fig, 340), width="stretch")
 
     st.subheader("🔴 Terbaru dari Turnbackhoax (RSS live)")
     kunci_waktu = datetime.utcnow().strftime("%Y-%m-%d %H:") + str(datetime.utcnow().minute // 30)
