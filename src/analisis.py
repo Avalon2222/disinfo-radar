@@ -445,3 +445,27 @@ def kategori_naik_turun(df: pd.DataFrame, tahun_awal: int, tahun_akhir: int) -> 
     hasil["selisih"] = hasil["porsi_akhir"] - hasil["porsi_awal"]
     hasil = hasil.round(1).rename_axis("kategori").reset_index()
     return hasil.sort_values(["selisih", "kategori"], ascending=[False, True], kind="mergesort").reset_index(drop=True)[kolom]
+
+
+def temuan_cepat(df: pd.DataFrame) -> list[str]:
+    """Beberapa kalimat ringkas tentang data yang sedang dipilih: kategori terbesar, porsi penipuan, dan tokoh teratas.
+
+    Porsi penipuan dibandingkan antara tahun terakhir dan tahun sebelumnya bila keduanya ada.
+    """
+    if df.empty:
+        return []
+    temuan = []
+    kat = df["kategori"].value_counts()
+    kat = kat.reindex(sorted(kat.index, key=lambda k: (-kat[k], k)))
+    if not kat.empty:
+        temuan.append(f"Kategori terbanyak: **{kat.index[0]}** ({kat.iloc[0]:,} artikel, {100 * kat.iloc[0] / len(df):.0f}%).")
+    tahun = sorted(df["tahun"].dropna().astype(int).unique())
+    if len(tahun) >= 2:
+        porsi = {t: 100 * (df.loc[df["tahun"] == t, "label_kelompok"] == "Penipuan").mean() for t in tahun[-2:]}
+        lama, baru = porsi[tahun[-2]], porsi[tahun[-1]]
+        arah = "naik" if baru > lama else "turun" if baru < lama else "tetap"
+        temuan.append(f"Porsi label Penipuan {arah}: {lama:.0f}% di {tahun[-2]} → {baru:.0f}% di {tahun[-1]}.")
+    tokoh = tokoh_dicatut(df, n=1)
+    if not tokoh.empty:
+        temuan.append(f"Tokoh yang paling sering disebut di judul: **{tokoh.loc[0, 'tokoh']}** ({tokoh.loc[0, 'artikel']:,} artikel).")
+    return temuan

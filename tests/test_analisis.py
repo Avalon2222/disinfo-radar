@@ -388,3 +388,20 @@ def test_kategori_naik_turun_pakai_porsi_per_tahun():
     assert analisis.kategori_naik_turun(muat_data.siapkan(d), 2022, 2030).empty
     with pytest.raises(ValueError):
         analisis.kategori_naik_turun(muat_data.siapkan(d), 2023, 2023)
+
+
+def test_temuan_cepat_kategori_penipuan_dan_tokoh():
+    d = pd.DataFrame({
+        "id": range(5), "tanggal": ["2023-01-01", "2023-05-01", "2024-01-01", "2024-02-01", "2024-03-01"],
+        "judul": ["[SALAH] Jokowi Bagi Uang", "[SALAH] Banjir", "[PENIPUAN] Undian Atas Nama Jokowi",
+                  "[PENIPUAN] Lowongan Palsu", "[SALAH] Gempa"],
+        "label": ["SALAH", "SALAH", "PENIPUAN", "PENIPUAN", "SALAH"],
+        "kategori": ["Politik", "Bencana", "Penipuan", "Penipuan", "Bencana"],
+        "ringkasan": [""] * 5, "url": ["u"] * 5,
+    })
+    temuan = analisis.temuan_cepat(muat_data.siapkan(d))
+    assert len(temuan) == 3
+    assert "**Bencana**" in temuan[0] and "40%" in temuan[0]      # seri dengan Penipuan, diurut abjad
+    assert "naik: 0% di 2023 → 67% di 2024" in temuan[1]
+    assert "**Joko Widodo** (2 artikel)" in temuan[2]
+    assert analisis.temuan_cepat(muat_data.siapkan(d).iloc[0:0]) == []
