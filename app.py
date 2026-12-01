@@ -536,6 +536,25 @@ with tab_modus:
     fig.update_layout(xaxis=dict(dtick=1, title=None, side="top"), yaxis_title=None, coloraxis_showscale=False)
     st.plotly_chart(rapikan(fig, 40 * len(thn_kat) + 120), width="stretch")
 
+    daftar_tahun = sorted(df["tahun"].dropna().astype(int).unique())
+    if len(daftar_tahun) >= 2:
+        c1, c2 = st.columns(2)
+        th_a = c1.selectbox("Bandingkan tahun", daftar_tahun, index=len(daftar_tahun) - 2, key="kat_th_a")
+        th_b = c2.selectbox("dengan tahun", daftar_tahun, index=len(daftar_tahun) - 1, key="kat_th_b")
+        if th_a == th_b:
+            st.caption("Pilih dua tahun yang berbeda untuk melihat kategori yang naik dan turun.")
+        else:
+            geser = analisis.kategori_naik_turun(df, th_a, th_b)
+            if not geser.empty:
+                fig = px.bar(geser, x="selisih", y="kategori", orientation="h",
+                             color=geser["selisih"].map(lambda v: "Naik" if v >= 0 else "Turun"),
+                             color_discrete_map={"Naik": "#e4572e", "Turun": "#4c9be8"},
+                             text=geser["selisih"].map(lambda v: f"{v:+.1f}"),
+                             title=f"Perubahan porsi kategori, {th_a} → {th_b} (poin persen)")
+                fig.update_layout(yaxis=dict(autorange="reversed", title=None), xaxis_title="poin persen", legend_title=None)
+                fig.update_traces(cliponaxis=False)
+                st.plotly_chart(rapikan(fig, 28 * len(geser) + 140), width="stretch")
+
     c1, c2 = st.columns(2)
     with c1:
         hari = df["tanggal"].dt.dayofweek.value_counts().sort_index()
