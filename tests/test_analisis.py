@@ -372,3 +372,19 @@ def test_tren_tokoh_per_bulan_dan_isi_nol():
 def test_tren_tokoh_nama_tidak_dikenal(df):
     with pytest.raises(ValueError, match="tidak dikenal"):
         analisis.tren_tokoh(df, ["Tokoh Fiktif"])
+
+
+def test_kategori_naik_turun_pakai_porsi_per_tahun():
+    d = pd.DataFrame({
+        "id": range(6), "tanggal": ["2022-01-01", "2022-02-01", "2023-01-01", "2023-02-01", "2023-03-01", "2023-04-01"],
+        "judul": ["[SALAH] a"] * 6, "label": ["SALAH"] * 6,
+        "kategori": ["Politik", "Kesehatan", "Politik", "Politik", "Politik", "Penipuan"],
+        "ringkasan": [""] * 6, "url": ["u"] * 6,
+    })
+    hasil = analisis.kategori_naik_turun(muat_data.siapkan(d), 2022, 2023)
+    assert list(hasil["kategori"]) == ["Penipuan", "Politik", "Kesehatan"]   # seri diurut abjad
+    assert list(hasil["selisih"]) == [25.0, 25.0, -50.0]
+    assert hasil.loc[hasil["kategori"] == "Penipuan", "porsi_awal"].item() == 0.0
+    assert analisis.kategori_naik_turun(muat_data.siapkan(d), 2022, 2030).empty
+    with pytest.raises(ValueError):
+        analisis.kategori_naik_turun(muat_data.siapkan(d), 2023, 2023)

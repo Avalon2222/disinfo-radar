@@ -424,3 +424,24 @@ def tren_tokoh(df: pd.DataFrame, tokoh: list[str]) -> pd.DataFrame:
     out = pd.DataFrame(hasil).reindex(columns=tokoh).fillna(0).astype(int)
     semua_bulan = pd.date_range(df["bulan"].min(), df["bulan"].max(), freq="MS")
     return out.reindex(semua_bulan, fill_value=0).rename_axis("bulan")
+
+
+def kategori_naik_turun(df: pd.DataFrame, tahun_awal: int, tahun_akhir: int) -> pd.DataFrame:
+    """Perubahan porsi tiap kategori (poin persen) antara dua tahun, diurutkan dari yang paling naik.
+
+    Porsi dihitung terhadap jumlah artikel tahun itu, jadi tahun yang lebih ramai tidak membuat semua kategori
+    tampak naik. Kategori yang hanya muncul di salah satu tahun tetap ikut dengan porsi 0 di tahun lainnya.
+    """
+    kolom = ["kategori", "porsi_awal", "porsi_akhir", "selisih"]
+    if tahun_awal == tahun_akhir:
+        raise ValueError("Pilih dua tahun yang berbeda.")
+    a = df[df["tahun"] == tahun_awal]
+    b = df[df["tahun"] == tahun_akhir]
+    if a.empty or b.empty:
+        return pd.DataFrame(columns=kolom)
+    pa = a["kategori"].value_counts(normalize=True) * 100
+    pb = b["kategori"].value_counts(normalize=True) * 100
+    hasil = pd.DataFrame({"porsi_awal": pa, "porsi_akhir": pb}).fillna(0.0)
+    hasil["selisih"] = hasil["porsi_akhir"] - hasil["porsi_awal"]
+    hasil = hasil.round(1).rename_axis("kategori").reset_index()
+    return hasil.sort_values(["selisih", "kategori"], ascending=[False, True], kind="mergesort").reset_index(drop=True)[kolom]
