@@ -177,6 +177,9 @@ tab_radar, tab_topik, tab_kata, tab_cek, tab_modus, tab_data, tab_cara = st.tabs
 
 # ---------------------------------------------------------------- 4a. RADAR
 with tab_radar:
+    temuan = analisis.temuan_cepat(df)
+    if temuan:
+        st.markdown("**Temuan cepat:**\n" + "\n".join(f"- {k}" for k in temuan))
     c1, c2 = st.columns([3, 2])
     with c1:
         tren_label = analisis.tren_bulanan(df, "label_kelompok")
