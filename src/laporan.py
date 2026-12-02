@@ -53,3 +53,32 @@ def cek_kualitas(df: pd.DataFrame, sekarang: pd.Timestamp | None = None) -> pd.D
     catat("Kategori Lainnya", f"{kategori_lainnya} ({kategori_lainnya / len(df) * 100:.0f}%)", kategori_lainnya / len(df) > 0.3)
 
     return pd.DataFrame(baris, columns=["pemeriksaan", "nilai", "status"])
+
+
+def laporan_markdown(df: pd.DataFrame, rentang: tuple[int, int], n_teratas: int = 5) -> str:
+    """Laporan Markdown: angka utama, sebaran label, kategori teratas, dan tokoh yang paling sering dicatut."""
+    baris = [f"# Disinfo Radar: arsip cek fakta {rentang[0]}–{rentang[1]}", ""]
+    if df.empty:
+        baris.append("_Tidak ada artikel yang cocok dengan filter._")
+        return "\n".join(baris)
+    tanggal = pd.to_datetime(df["tanggal"], errors="coerce")
+    baris += [
+        f"- Artikel cek fakta: **{len(df):,}** ({tanggal.min():%d %b %Y} – {tanggal.max():%d %b %Y})",
+        f"- Kategori berbeda: **{df['kategori'].nunique()}**; format judul terbanyak: **{df['format'].mode().iloc[0] if 'format' in df.columns and df['format'].notna().any() else '-'}**",
+    ]
+    for kalimat in analisis.temuan_cepat(df):
+        baris.append(f"- {kalimat}")
+    if "label_kelompok" in df.columns:
+        label = df["label_kelompok"].value_counts().reindex(URUTAN_LABEL).dropna().astype(int)
+        baris += ["", "## Sebaran label", "", "| Label | Artikel | Porsi |", "|---|---|---|"]
+        baris += [f"| {nama} | {v:,} | {v / len(df) * 100:.0f}% |" for nama, v in label.items() if v > 0]
+    kategori = df["kategori"].value_counts()
+    kategori = kategori.reindex(sorted(kategori.index, key=lambda k: (-kategori[k], k))).head(n_teratas)
+    baris += ["", "## Kategori teratas", "", "| Kategori | Artikel |", "|---|---|"]
+    baris += [f"| {nama} | {v:,} |" for nama, v in kategori.items()]
+    tokoh = analisis.tokoh_dicatut(df, n=n_teratas)
+    if not tokoh.empty:
+        baris += ["", "## Tokoh yang paling sering dicatut", "", "| Tokoh | Artikel |", "|---|---|"]
+        baris += [f"| {t.tokoh} | {int(t.artikel):,} |" for t in tokoh.itertuples()]
+    baris += ["", "_Sumber: arsip turnbackhoax.id (Mafindo); diolah di Disinfo Radar._"]
+    return "\n".join(baris)

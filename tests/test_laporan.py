@@ -37,3 +37,15 @@ def test_cek_kualitas_menangkap_masalah(df):
 def test_cek_kualitas_kosong(df):
     hasil = laporan.cek_kualitas(df.iloc[0:0])
     assert len(hasil) == 1 and hasil.iloc[0]["status"] == "perhatian"
+
+
+def test_laporan_markdown_lengkap(df):
+    teks = laporan.laporan_markdown(df, (2021, 2023))
+    assert teks.startswith("# Disinfo Radar: arsip cek fakta 2021–2023")
+    assert f"Artikel cek fakta: **{len(df)}** (" in teks
+    assert "## Sebaran label" in teks and "| Salah |" in teks
+    assert "## Kategori teratas" in teks and "| Kesehatan |" in teks and "| Bencana |" in teks
+
+
+def test_laporan_markdown_kosong(df):
+    assert "Tidak ada artikel" in laporan.laporan_markdown(df.iloc[0:0], (2020, 2020))
