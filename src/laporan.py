@@ -82,3 +82,22 @@ def laporan_markdown(df: pd.DataFrame, rentang: tuple[int, int], n_teratas: int 
         baris += [f"| {t.tokoh} | {int(t.artikel):,} |" for t in tokoh.itertuples()]
     baris += ["", "_Sumber: arsip turnbackhoax.id (Mafindo); diolah di Disinfo Radar._"]
     return "\n".join(baris)
+
+
+def teks_bagikan(df: pd.DataFrame, rentang: tuple[int, int], batas: int = 280) -> str:
+    """Satu paragraf pendek (maks. `batas` karakter) yang merangkum filter saat ini, siap ditempel ke media sosial."""
+    if df.empty:
+        return f"Disinfo Radar {rentang[0]}–{rentang[1]}: tidak ada artikel cek fakta yang cocok dengan filter."
+    kat = df["kategori"].value_counts()
+    kat = kat.reindex(sorted(kat.index, key=lambda k: (-kat[k], k)))
+    teks = f"Disinfo Radar {rentang[0]}–{rentang[1]}: {len(df):,} artikel cek fakta, kategori terbanyak {kat.index[0]} ({kat.iloc[0] / len(df) * 100:.0f}%)."
+    if "label_kelompok" in df.columns:
+        penipuan = (df["label_kelompok"] == "Penipuan").mean() * 100
+        teks += f" {penipuan:.0f}% berlabel penipuan."
+    tokoh = analisis.tokoh_dicatut(df, n=1)
+    if not tokoh.empty:
+        teks += f" Tokoh paling sering dicatut: {tokoh.loc[0, 'tokoh']}."
+    teks += " #cekfakta #hoaks"
+    if len(teks) > batas:
+        teks = teks[: batas - 1].rstrip() + "…"
+    return teks

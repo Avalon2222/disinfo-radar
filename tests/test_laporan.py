@@ -49,3 +49,15 @@ def test_laporan_markdown_lengkap(df):
 
 def test_laporan_markdown_kosong(df):
     assert "Tidak ada artikel" in laporan.laporan_markdown(df.iloc[0:0], (2020, 2020))
+
+
+def test_teks_bagikan_lengkap_dan_dipotong(df):
+    teks = laporan.teks_bagikan(df, (2021, 2023))
+    assert teks.startswith(f"Disinfo Radar 2021–2023: {len(df)} artikel cek fakta, kategori terbanyak ")
+    assert "berlabel penipuan." in teks and teks.endswith("#cekfakta #hoaks") and len(teks) <= 280
+    pendek = laporan.teks_bagikan(df, (2021, 2023), batas=40)
+    assert len(pendek) <= 40 and pendek.endswith("…")
+
+
+def test_teks_bagikan_kosong(df):
+    assert "tidak ada artikel" in laporan.teks_bagikan(df.iloc[0:0], (2020, 2020))
