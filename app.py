@@ -619,6 +619,9 @@ Rincian lisensi dan keterbatasan ada di [`data/SUMBER_DATA.md`](https://github.c
     st.download_button("📝 Unduh laporan Markdown", laporan.laporan_markdown(tampil, rentang).encode("utf-8"),
                        "laporan_disinfo_radar.md", "text/markdown", width="stretch",
                        help="Angka utama, sebaran label, kategori teratas, dan tokoh yang paling sering dicatut dalam format Markdown.")
+    with st.expander("📣 Teks ringkas untuk dibagikan"):
+        st.caption("Satu paragraf (maks. 280 karakter) yang merangkum filter saat ini. Salin dari kotak di bawah.")
+        st.code(laporan.teks_bagikan(tampil, rentang), language=None)
     with st.expander("🩺 Cek kualitas data (filter saat ini)"):
         st.caption("Pemeriksaan otomatis: ID atau URL ganda, judul dan tanggal kosong, tanggal di masa depan, label atau kategori "
                    "yang tidak dikenal. Baris berstatus *perhatian* perlu dicek sebelum angka dikutip.")
