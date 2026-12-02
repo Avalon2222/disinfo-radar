@@ -24,7 +24,7 @@ import plotly.graph_objects as go
 import streamlit as st
 from wordcloud import WordCloud
 
-from src import analisis, muat_data, teks
+from src import analisis, laporan, muat_data, teks
 from src.muat_data import URUTAN_LABEL, WARNA_LABEL, WARNA_UTAMA
 
 # ----------------------------------------------------------------------------
@@ -616,6 +616,10 @@ Rincian lisensi dan keterbatasan ada di [`data/SUMBER_DATA.md`](https://github.c
     unduh = tampil[["id", "tanggal", "judul", "label", "label_kelompok", "kategori", "topik", "format", "ringkasan", "url"]]
     st.download_button("⬇️ Download CSV (filter saat ini + topik)", unduh.to_csv(index=False).encode("utf-8"),
                        "disinfo_radar.csv", "text/csv", width="stretch")
+    with st.expander("🩺 Cek kualitas data (filter saat ini)"):
+        st.caption("Pemeriksaan otomatis: ID atau URL ganda, judul dan tanggal kosong, tanggal di masa depan, label atau kategori "
+                   "yang tidak dikenal. Baris berstatus *perhatian* perlu dicek sebelum angka dikutip.")
+        st.dataframe(laporan.cek_kualitas(tampil), width="stretch", hide_index=True)
     st.caption(DISCLAIMER)
 
 # ---------------------------------------------------------------- 4g. HOW IT WORKS

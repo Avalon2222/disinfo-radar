@@ -1,0 +1,39 @@
+"""Tes src/laporan.py: cek kualitas, laporan Markdown, teks bagikan."""
+import pandas as pd
+
+from src import laporan, muat_data
+from tests.test_analisis import df  # noqa: F401  (fixture)
+
+
+def _idx(hasil: pd.DataFrame) -> pd.DataFrame:
+    return hasil.set_index("pemeriksaan")
+
+
+def test_cek_kualitas_korpus_uji_bersih(df):
+    hasil = _idx(laporan.cek_kualitas(df, pd.Timestamp("2024-01-01")))
+    assert hasil.loc["Jumlah artikel", "nilai"] == str(len(df))
+    assert (hasil["status"] == "ok").all(), hasil[hasil["status"] != "ok"]
+
+
+def test_cek_kualitas_menangkap_masalah(df):
+    rusak = df.copy()
+    rusak.loc[1, "id"] = rusak.loc[0, "id"]
+    rusak.loc[2, "url"] = rusak.loc[3, "url"]
+    rusak.loc[4, "judul"] = None
+    rusak.loc[5, "tanggal"] = pd.NaT
+    rusak.loc[6, "tanggal"] = pd.Timestamp("2030-01-01")
+    rusak.loc[7, "label_kelompok"] = "Aneh"
+    rusak.loc[8:11, "kategori"] = "Lainnya"
+    hasil = _idx(laporan.cek_kualitas(rusak, pd.Timestamp("2024-01-01")))
+    assert hasil.loc["ID artikel ganda", "nilai"] == "1"
+    assert hasil.loc["URL ganda", "nilai"] == "1"
+    assert hasil.loc["Judul kosong", "status"] == "perhatian"
+    assert hasil.loc["Tanggal kosong", "nilai"] == "1"
+    assert hasil.loc["Tanggal di masa depan", "nilai"] == "1"
+    assert hasil.loc["Kelompok label di luar daftar", "nilai"] == "1"
+    assert hasil.loc["Kategori Lainnya", "nilai"].startswith("4 (")
+
+
+def test_cek_kualitas_kosong(df):
+    hasil = laporan.cek_kualitas(df.iloc[0:0])
+    assert len(hasil) == 1 and hasil.iloc[0]["status"] == "perhatian"
