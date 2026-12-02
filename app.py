@@ -616,6 +616,9 @@ Rincian lisensi dan keterbatasan ada di [`data/SUMBER_DATA.md`](https://github.c
     unduh = tampil[["id", "tanggal", "judul", "label", "label_kelompok", "kategori", "topik", "format", "ringkasan", "url"]]
     st.download_button("⬇️ Download CSV (filter saat ini + topik)", unduh.to_csv(index=False).encode("utf-8"),
                        "disinfo_radar.csv", "text/csv", width="stretch")
+    st.download_button("📝 Unduh laporan Markdown", laporan.laporan_markdown(tampil, rentang).encode("utf-8"),
+                       "laporan_disinfo_radar.md", "text/markdown", width="stretch",
+                       help="Angka utama, sebaran label, kategori teratas, dan tokoh yang paling sering dicatut dalam format Markdown.")
     with st.expander("🩺 Cek kualitas data (filter saat ini)"):
         st.caption("Pemeriksaan otomatis: ID atau URL ganda, judul dan tanggal kosong, tanggal di masa depan, label atau kategori "
                    "yang tidak dikenal. Baris berstatus *perhatian* perlu dicek sebelum angka dikutip.")
