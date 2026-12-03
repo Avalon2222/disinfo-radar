@@ -24,7 +24,7 @@ import plotly.graph_objects as go
 import streamlit as st
 from wordcloud import WordCloud
 
-from src import analisis, laporan, muat_data, teks
+from src import analisis, glosarium, laporan, muat_data, teks
 from src.muat_data import URUTAN_LABEL, WARNA_LABEL, WARNA_UTAMA
 
 # ----------------------------------------------------------------------------
@@ -630,6 +630,15 @@ Rincian lisensi dan keterbatasan ada di [`data/SUMBER_DATA.md`](https://github.c
 
 # ---------------------------------------------------------------- 4g. HOW IT WORKS
 with tab_cara:
+    # APA: glosarium yang bisa dicari. MENGAPA: banyak singkatan teknis; pembaca baru bisa langsung mencari artinya.
+    with st.expander("📖 Glosarium istilah"):
+        kueri_istilah = st.text_input("Cari istilah", placeholder="contoh: TF-IDF", key="cari_istilah")
+        hasil_istilah = glosarium.cari_istilah(kueri_istilah)
+        if not hasil_istilah:
+            st.caption("Istilah tidak ditemukan. Coba kata lain.")
+        for istilah, arti in hasil_istilah:
+            st.markdown(f"**{istilah}**: {arti}")
+
     st.subheader("Alur data → teks → topik → grafik")
     st.graphviz_chart(
         """
