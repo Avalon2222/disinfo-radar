@@ -24,7 +24,7 @@ import plotly.graph_objects as go
 import streamlit as st
 from wordcloud import WordCloud
 
-from src import analisis, glosarium, laporan, muat_data, teks
+from src import analisis, glosarium, laporan, muat_data, tautan, teks
 from src.muat_data import URUTAN_LABEL, WARNA_LABEL, WARNA_UTAMA
 
 # ----------------------------------------------------------------------------
@@ -105,23 +105,32 @@ TANGGAL_SNAPSHOT = df_arsip["tanggal"].max()
 # 2. SIDEBAR
 # ----------------------------------------------------------------------------
 with st.sidebar:
+    # APA: nilai awal filter bisa datang dari URL, dibaca sekali per sesi. MENGAPA: tautan yang dibagikan
+    # membuka tampilan yang sama, dan URL rusak cukup diabaikan.
+    if "params_awal" not in st.session_state:
+        st.session_state.params_awal = st.query_params.to_dict()
+    params_url = st.session_state.params_awal
+
     st.title("📡 Disinfo Radar")
     st.caption("Pola hoaks Indonesia dari ribuan artikel cek fakta, dikelompokkan otomatis dengan NLP.")
 
     st.subheader("Filter")
     thn_min, thn_maks = int(df_arsip["tahun"].min()), int(df_arsip["tahun"].max())
     if thn_min < thn_maks:
-        rentang = st.slider("Rentang tahun", thn_min, thn_maks, (max(thn_min, thn_maks - 6), thn_maks))
+        rentang = st.slider("Rentang tahun", thn_min, thn_maks, tautan.baca_rentang(
+            params_url, "tahun", thn_min, thn_maks, (max(thn_min, thn_maks - 6), thn_maks)))
     else:
         rentang = (thn_min, thn_maks)
     semua_kategori = df_arsip["kategori"].value_counts().index.tolist()
-    kategori_pilih = st.multiselect("Kategori", semua_kategori, default=semua_kategori,
+    kategori_pilih = st.multiselect("Kategori", semua_kategori,
+                                    default=tautan.baca_daftar(params_url, "kategori", semua_kategori, semua_kategori),
                                     help="Kategori yang diberikan Turnbackhoax pada setiap artikel.")
 
     st.subheader("Model")
-    k_klaster = st.slider("Jumlah topik", 4, 24, 12,
+    k_klaster = st.slider("Jumlah topik", 4, 24, tautan.baca_angka(params_url, "topik", 4, 24, 12),
                           help="Terlalu kecil: topik bercampur. Terlalu besar: topik terpecah-pecah. 10-14 biasanya pas.")
     metode = st.radio("Metode", analisis.METODE, horizontal=True,
+                      index=analisis.METODE.index(tautan.baca_pilihan(params_url, "metode", analisis.METODE, analisis.METODE[0])),
                       help="NMF: setiap judul diberi bobot untuk semua topik, diambil yang terbesar; hasilnya seimbang. "
                            "K-Means: klasterisasi klasik; pada judul pendek cenderung membuat satu klaster 'sisa' yang besar.")
 
