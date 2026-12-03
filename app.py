@@ -134,6 +134,14 @@ with st.sidebar:
                       help="NMF: setiap judul diberi bobot untuk semua topik, diambil yang terbesar; hasilnya seimbang. "
                            "K-Means: klasterisasi klasik; pada judul pendek cenderung membuat satu klaster 'sisa' yang besar.")
 
+    # APA: filter aktif ditulis ke URL. MENGAPA: alamat halaman bisa disalin untuk membagikan tampilan ini;
+    # nilai bawaan tidak ditulis supaya tautan tetap pendek.
+    nilai_url = {"tahun": rentang, "kategori": kategori_pilih, "topik": k_klaster, "metode": metode}
+    bawaan_url = {"tahun": (max(thn_min, thn_maks - 6), thn_maks), "kategori": semua_kategori, "topik": 12,
+                  "metode": analisis.METODE[0]}
+    tautan.terapkan(st.query_params, tautan.buat_params(nilai_url, bawaan_url), list(bawaan_url))
+    st.caption("🔗 Filter tersimpan di alamat halaman. Salin URL untuk membagikan tampilan ini.")
+
     mode_belajar = st.toggle("🎓 Learning mode", value=False, help="Tampilkan rumus dan potongan kode di setiap bagian.")
     st.caption(f"Arsip: {len(df_arsip):,} artikel, {df_arsip['tanggal'].min():%d %b %Y} – {TANGGAL_SNAPSHOT:%d %b %Y}. "
                "Perbarui dengan `python scripts/kumpulkan_data.py`.")
