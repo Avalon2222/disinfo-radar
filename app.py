@@ -24,7 +24,7 @@ import plotly.graph_objects as go
 import streamlit as st
 from wordcloud import WordCloud
 
-from src import analisis, glosarium, laporan, muat_data, tautan, teks
+from src import aksesibel, analisis, glosarium, laporan, muat_data, tautan, teks
 from src.muat_data import URUTAN_LABEL, WARNA_LABEL, WARNA_UTAMA
 
 # ----------------------------------------------------------------------------
@@ -205,7 +205,7 @@ with tab_radar:
                      x="bulan", y="Artikel", color="Label", color_discrete_map=WARNA_LABEL, category_orders={"Label": urut},
                      title="Artikel cek fakta per bulan, menurut label")
         fig.update_layout(bargap=0.15, xaxis_title=None)
-        st.plotly_chart(rapikan(fig, 400), width="stretch")
+        aksesibel.tampilkan_grafik(st, "g1", rapikan(fig, 400), width="stretch")
     with c2:
         tren_topik = analisis.tren_bulanan(df, "topik")
         porsi = tren_topik.div(tren_topik.sum(axis=1).replace(0, 1), axis=0)
@@ -222,7 +222,7 @@ with tab_radar:
         fig.update_layout(yaxis=dict(autorange="reversed", title=None, tickfont=dict(size=11)), xaxis_title="poin persen", showlegend=False,
                           xaxis=dict(range=[0, max(1.0, tabel_naik["Perubahan porsi"].max() * 1.25)]))
         fig.update_traces(textposition="outside", cliponaxis=False)
-        st.plotly_chart(rapikan(fig, 400), width="stretch")
+        aksesibel.tampilkan_grafik(st, "g2", rapikan(fig, 400), width="stretch")
 
     st.subheader("Kata yang paling sering muncul")
     jendela = st.radio("Periode word cloud", ["12 bulan terakhir", "Seluruh rentang terpilih"], horizontal=True)
@@ -239,7 +239,7 @@ with tab_radar:
         top = pd.DataFrame(list(frek.items())[:20], columns=["Kata", "Judul"])
         fig = px.bar(top, x="Judul", y="Kata", orientation="h", color_discrete_sequence=[WARNA_UTAMA], title="20 kata teratas")
         fig.update_layout(yaxis=dict(autorange="reversed", title=None), showlegend=False)
-        st.plotly_chart(rapikan(fig, 520), width="stretch")
+        aksesibel.tampilkan_grafik(st, "g3", rapikan(fig, 520), width="stretch")
 
     st.subheader("Nama siapa yang paling sering dicatut?")
     tokoh = analisis.tokoh_dicatut(df_wc, n=10)
@@ -251,7 +251,7 @@ with tab_radar:
                      title=f"Tokoh publik yang disebut di judul ({jendela.lower()})")
         fig.update_layout(yaxis=dict(autorange="reversed", title=None), xaxis_title="artikel", showlegend=False)
         fig.update_traces(textposition="outside", cliponaxis=False)
-        st.plotly_chart(rapikan(fig, 380), width="stretch")
+        aksesibel.tampilkan_grafik(st, "g4", rapikan(fig, 380), width="stretch")
         st.caption("Disebut di judul cek fakta bukan berarti tokoh itu menyebar hoaks; sering justru namanya yang dicatut "
                    "(foto/video palsu, kutipan karangan, akun penipuan atas namanya).")
         pilih_tokoh = st.multiselect("Bandingkan tokoh dari waktu ke waktu", list(analisis.POLA_TOKOH),
@@ -262,7 +262,7 @@ with tab_radar:
                 fig = px.line(tt.reset_index().melt("bulan", var_name="Tokoh", value_name="Artikel"),
                               x="bulan", y="Artikel", color="Tokoh", title="Sebutan di judul cek fakta per bulan")
                 fig.update_layout(xaxis_title=None)
-                st.plotly_chart(rapikan(fig, 340), width="stretch")
+                aksesibel.tampilkan_grafik(st, "g5", rapikan(fig, 340), width="stretch")
 
     st.subheader("🔴 Terbaru dari Turnbackhoax (RSS live)")
     kunci_waktu = datetime.utcnow().strftime("%Y-%m-%d %H:") + str(datetime.utcnow().minute // 30)
@@ -314,7 +314,7 @@ with tab_topik:
                      title="Ukuran setiap topik", text="persen", hover_data={"kata_kunci": True, "kategori_dominan": True, "tahun_puncak": True})
         fig.update_traces(texttemplate="%{text}%", textposition="outside", cliponaxis=False)
         fig.update_layout(yaxis=dict(autorange="reversed", title=None), xaxis_title="artikel", showlegend=False)
-        st.plotly_chart(rapikan(fig, 30 * k_klaster + 150), width="stretch")
+        aksesibel.tampilkan_grafik(st, "g6", rapikan(fig, 30 * k_klaster + 150), width="stretch")
     with c2:
         tahunan = df.pivot_table(index="tahun", columns="topik", values="id", aggfunc="count", fill_value=0)
         porsi_thn = tahunan.div(tahunan.sum(axis=1), axis=0) * 100
@@ -322,7 +322,7 @@ with tab_topik:
                       x="tahun", y="Porsi", color="Topik", color_discrete_map=WARNA_TOPIK, category_orders={"Topik": URUTAN_TOPIK},
                       title="Porsi topik per tahun (%)")
         fig.update_layout(xaxis=dict(dtick=1, title=None), yaxis_title="% artikel", showlegend=False)
-        st.plotly_chart(rapikan(fig, 30 * k_klaster + 150), width="stretch")
+        aksesibel.tampilkan_grafik(st, "g7", rapikan(fig, 30 * k_klaster + 150), width="stretch")
         st.caption("Warna mengikuti grafik di kiri. Arahkan kursor untuk nama topik.")
 
     st.dataframe(
@@ -343,11 +343,11 @@ with tab_topik:
         fig = px.bar(kk, x="Bobot", y="Kata", orientation="h", color_discrete_sequence=[WARNA_TOPIK[topik_pilih]],
                      title="Kata kunci topik (bobot komponen)")
         fig.update_layout(yaxis=dict(autorange="reversed", title=None), showlegend=False)
-        st.plotly_chart(rapikan(fig, 380), width="stretch")
+        aksesibel.tampilkan_grafik(st, "g8", rapikan(fig, 380), width="stretch")
         per_bulan = sub.groupby("bulan").size().rename("Artikel").reset_index()
         fig = px.line(per_bulan, x="bulan", y="Artikel", title=f"Artikel per bulan: {topik_pilih}", color_discrete_sequence=[WARNA_TOPIK[topik_pilih]])
         fig.update_layout(xaxis_title=None)
-        st.plotly_chart(rapikan(fig, 300), width="stretch")
+        aksesibel.tampilkan_grafik(st, "g9", rapikan(fig, 300), width="stretch")
     with c2:
         st.markdown(f"**{len(sub):,} artikel**, {sub['tanggal'].min():%b %Y} – {sub['tanggal'].max():%b %Y}. Contoh terbaru:")
         st.dataframe(tautan_judul(sub.head(40)), hide_index=True, width="stretch", height=640, column_config=KONFIG_TABEL)
@@ -415,7 +415,7 @@ with tab_kata:
         fig = px.line(tk.reset_index().melt("bulan", var_name="Kata", value_name="Judul per bulan"),
                       x="bulan", y="Judul per bulan", color="Kata", color_discrete_sequence=PALET, title="Tren kata per bulan")
         fig.update_layout(xaxis_title=None)
-        st.plotly_chart(rapikan(fig, 440), width="stretch")
+        aksesibel.tampilkan_grafik(st, "g10", rapikan(fig, 440), width="stretch")
     else:
         st.info("Pilih minimal satu kata.")
 
@@ -436,7 +436,7 @@ with tab_kata:
             fig.update_traces(textposition="outside", cliponaxis=False)
             fig.update_layout(yaxis=dict(autorange="reversed", title=None), xaxis_title="rasio laju sesudah / sebelum",
                               showlegend=False, xaxis_type="log")
-            kolom.plotly_chart(rapikan(fig, 520), width="stretch")
+            aksesibel.tampilkan_grafik(kolom, f"g11_{arah}", rapikan(fig, 520), width="stretch")
 
     if mode_belajar:
         with st.expander("🎓 Cara mengukur kata yang 'naik'"):
@@ -528,7 +528,7 @@ with tab_modus:
                      x="tahun", y="Porsi", color="Label", color_discrete_map=WARNA_LABEL, category_orders={"Label": urut},
                      title="Porsi label per tahun (%)")
         fig.update_layout(xaxis=dict(dtick=1, title=None), yaxis_title="% artikel", bargap=0.2)
-        st.plotly_chart(rapikan(fig, 400), width="stretch")
+        aksesibel.tampilkan_grafik(st, "g12", rapikan(fig, 400), width="stretch")
     with c2:
         thn_fmt = df.pivot_table(index="tahun", columns="format", values="id", aggfunc="count", fill_value=0)
         thn_fmt = thn_fmt.div(thn_fmt.sum(axis=1), axis=0) * 100
@@ -537,14 +537,14 @@ with tab_modus:
                      x="tahun", y="Porsi", color="Format", color_discrete_map=WARNA_FORMAT, category_orders={"Format": urut_f},
                      title="Format unggahan yang disebut di judul, per tahun (%)")
         fig.update_layout(xaxis=dict(dtick=1, title=None), yaxis_title="% artikel", bargap=0.2)
-        st.plotly_chart(rapikan(fig, 400), width="stretch")
+        aksesibel.tampilkan_grafik(st, "g13", rapikan(fig, 400), width="stretch")
 
     plat = analisis.platform_per_tahun(df)
     if not plat.empty:
         fig = px.line(plat, x="tahun", y="artikel", color="platform", markers=True,
                       title="Platform yang disebut di judul, per tahun")
         fig.update_layout(xaxis=dict(dtick=1, title=None), yaxis_title="artikel", legend_title=None)
-        st.plotly_chart(rapikan(fig, 360), width="stretch")
+        aksesibel.tampilkan_grafik(st, "g14", rapikan(fig, 360), width="stretch")
         st.caption("Dari kata di judul (WhatsApp/WA, Facebook/FB, TikTok, ...). Banyak hoaks tidak menyebut platformnya, "
                    "jadi angka ini batas bawah.")
 
@@ -554,7 +554,7 @@ with tab_modus:
     fig = px.imshow(thn_kat, color_continuous_scale="Purples", aspect="auto", text_auto=".0f",
                     title="Kategori per tahun (% dari artikel tahun itu)", labels=dict(color="%"))
     fig.update_layout(xaxis=dict(dtick=1, title=None, side="top"), yaxis_title=None, coloraxis_showscale=False)
-    st.plotly_chart(rapikan(fig, 40 * len(thn_kat) + 120), width="stretch")
+    aksesibel.tampilkan_grafik(st, "g15", rapikan(fig, 40 * len(thn_kat) + 120), width="stretch")
 
     daftar_tahun = sorted(df["tahun"].dropna().astype(int).unique())
     if len(daftar_tahun) >= 2:
@@ -573,7 +573,7 @@ with tab_modus:
                              title=f"Perubahan porsi kategori, {th_a} → {th_b} (poin persen)")
                 fig.update_layout(yaxis=dict(autorange="reversed", title=None), xaxis_title="poin persen", legend_title=None)
                 fig.update_traces(cliponaxis=False)
-                st.plotly_chart(rapikan(fig, 28 * len(geser) + 140), width="stretch")
+                aksesibel.tampilkan_grafik(st, "g16", rapikan(fig, 28 * len(geser) + 140), width="stretch")
 
     c1, c2 = st.columns(2)
     with c1:
@@ -581,7 +581,7 @@ with tab_modus:
         nama_hari = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"]
         fig = px.bar(x=[nama_hari[i] for i in hari.index], y=hari.values, color_discrete_sequence=[WARNA_UTAMA],
                      title="Hari terbit artikel cek fakta", labels={"x": "", "y": "artikel"})
-        st.plotly_chart(rapikan(fig, 340), width="stretch")
+        aksesibel.tampilkan_grafik(st, "g17", rapikan(fig, 340), width="stretch")
     with c2:
         kat_label = df.pivot_table(index="kategori", columns="label_kelompok", values="id", aggfunc="count", fill_value=0)
         kat_label = kat_label.loc[kat_label.sum(axis=1).sort_values(ascending=False).index[:12]]
@@ -590,7 +590,7 @@ with tab_modus:
                      x="Artikel", y="kategori", color="Label", orientation="h", color_discrete_map=WARNA_LABEL,
                      category_orders={"Label": urut}, title="Label per kategori (12 kategori terbesar)")
         fig.update_layout(yaxis=dict(autorange="reversed", title=None))
-        st.plotly_chart(rapikan(fig, 340), width="stretch")
+        aksesibel.tampilkan_grafik(st, "g18", rapikan(fig, 340), width="stretch")
 
     if mode_belajar:
         with st.expander("🎓 Dari mana label dan format berasal"):
