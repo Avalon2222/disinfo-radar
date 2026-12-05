@@ -24,7 +24,7 @@ import plotly.graph_objects as go
 import streamlit as st
 from wordcloud import WordCloud
 
-from src import aksesibel, analisis, glosarium, laporan, muat_data, tautan, teks
+from src import aksesibel, analisis, glosarium, kesegaran, laporan, muat_data, tautan, teks
 from src.muat_data import URUTAN_LABEL, WARNA_LABEL, WARNA_UTAMA
 
 # ----------------------------------------------------------------------------
@@ -187,6 +187,14 @@ m4.metric("Kategori teratas", kat_top.index[0], f"{100 * kat_top.iloc[0] / len(d
           help="Kategori resmi Turnbackhoax; artikel tanpa kategori ('Lainnya') tidak dihitung di sini.")
 m5.metric("Porsi penipuan (scam)", f"{porsi_penipuan_12:.0f}%", f"{porsi_penipuan_12 - porsi_penipuan:+.0f} poin vs rata-rata",
           help="Artikel berlabel [PENIPUAN] dalam 12 bulan terakhir dibanding rata-rata seluruh rentang.")
+
+# APA: tanggal terakhir tiap dataset + umurnya, ringkasannya tampil di sidebar.
+# MENGAPA: pembaca langsung tahu seberapa baru data yang dilihat, dan pipeline pembaruan
+# yang macet cepat terlihat.
+KESEGARAN = [
+    kesegaran.ringkas_dataset("Arsip cek fakta Turnbackhoax", df_arsip["tanggal"], "mingguan"),
+]
+st.sidebar.caption(kesegaran.teks_lencana(KESEGARAN[0]))
 
 tab_radar, tab_topik, tab_kata, tab_cek, tab_modus, tab_data, tab_cara = st.tabs(
     ["📡 Radar", "🧩 Topic clusters", "📈 Keyword trends", "🔍 Similarity check", "🎭 Modus", "📋 Data & Sources", "🧭 How it works"]
@@ -647,6 +655,12 @@ Rincian lisensi dan keterbatasan ada di [`data/SUMBER_DATA.md`](https://github.c
 
 # ---------------------------------------------------------------- 4g. HOW IT WORKS
 with tab_cara:
+    # APA: cakupan dan umur setiap dataset. MENGAPA: rincian dari lencana 🕒 di sidebar.
+    with st.expander("📅 Cakupan & kesegaran data"):
+        st.caption("Tanggal terakhir tiap dataset dibanding hari ini. Status mengikuti jadwal pembaruan sumbernya: "
+                   "🟢 sesuai jadwal, 🟡 mulai terlambat, 🔴 jauh lewat jadwal, ⚪ arsip yang memang tidak diperbarui.")
+        st.dataframe(kesegaran.tabel_kesegaran(KESEGARAN), hide_index=True, width="stretch")
+
     # APA: glosarium yang bisa dicari. MENGAPA: banyak singkatan teknis; pembaca baru bisa langsung mencari artinya.
     with st.expander("📖 Glosarium istilah"):
         kueri_istilah = st.text_input("Cari istilah", placeholder="contoh: TF-IDF", key="cari_istilah")
