@@ -24,7 +24,7 @@ import plotly.graph_objects as go
 import streamlit as st
 from wordcloud import WordCloud
 
-from src import aksesibel, analisis, glosarium, kesegaran, laporan, muat_data, panduan, tautan, teks
+from src import aksesibel, analisis, glosarium, kesegaran, laporan, muat_data, mulai_cepat, panduan, tautan, teks
 from src.muat_data import URUTAN_LABEL, WARNA_LABEL, WARNA_UTAMA
 
 # ----------------------------------------------------------------------------
@@ -208,6 +208,10 @@ def tampilkan_tip(label: str) -> None:
 
 LABEL_TAB = ["📡 Radar", "🧩 Topic clusters", "📈 Keyword trends", "🔍 Similarity check", "🎭 Modus",
              "📋 Data & Sources", "🧭 How it works"]
+# APA: tiga langkah pertama untuk pengunjung baru (lihat src/mulai_cepat.py). MENGAPA: aplikasi ini punya
+# banyak tab; pengunjung yang baru datang langsung tahu harus mulai dari mana.
+with st.expander(mulai_cepat.JUDUL, expanded=False):
+    st.markdown(mulai_cepat.teks_mulai(LABEL_TAB))
 tab_radar, tab_topik, tab_kata, tab_cek, tab_modus, tab_data, tab_cara = st.tabs(LABEL_TAB)
 
 # ---------------------------------------------------------------- 4a. RADAR
