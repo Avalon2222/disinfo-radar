@@ -24,7 +24,7 @@ import plotly.graph_objects as go
 import streamlit as st
 from wordcloud import WordCloud
 
-from src import aksesibel, analisis, glosarium, kesegaran, laporan, muat_data, tautan, teks
+from src import aksesibel, analisis, glosarium, kesegaran, laporan, muat_data, panduan, tautan, teks
 from src.muat_data import URUTAN_LABEL, WARNA_LABEL, WARNA_UTAMA
 
 # ----------------------------------------------------------------------------
@@ -195,13 +195,24 @@ KESEGARAN = [
     kesegaran.ringkas_dataset("Arsip cek fakta Turnbackhoax", df_arsip["tanggal"], "mingguan"),
 ]
 st.sidebar.caption(kesegaran.teks_lencana(KESEGARAN[0]))
+tampil_tips = st.sidebar.toggle("💡 Tips per tab", value=True,
+                                 help="Satu tips singkat di atas setiap tab, berganti setiap hari.")
 
-tab_radar, tab_topik, tab_kata, tab_cek, tab_modus, tab_data, tab_cara = st.tabs(
-    ["📡 Radar", "🧩 Topic clusters", "📈 Keyword trends", "🔍 Similarity check", "🎭 Modus", "📋 Data & Sources", "🧭 How it works"]
-)
+
+def tampilkan_tip(label: str) -> None:
+    """Satu tips singkat di atas tab, berganti setiap hari (lihat src/panduan.py)."""
+    tip = panduan.tip_hari_ini(label) if tampil_tips else None
+    if tip:
+        st.caption(panduan.teks_tip(tip))
+
+
+LABEL_TAB = ["📡 Radar", "🧩 Topic clusters", "📈 Keyword trends", "🔍 Similarity check", "🎭 Modus",
+             "📋 Data & Sources", "🧭 How it works"]
+tab_radar, tab_topik, tab_kata, tab_cek, tab_modus, tab_data, tab_cara = st.tabs(LABEL_TAB)
 
 # ---------------------------------------------------------------- 4a. RADAR
 with tab_radar:
+    tampilkan_tip(LABEL_TAB[0])
     temuan = analisis.temuan_cepat(df)
     if temuan:
         st.markdown("**Temuan cepat:**\n" + "\n".join(f"- {k}" for k in temuan))
@@ -314,6 +325,7 @@ Setiap judul melewati `src/teks.py` sebelum dihitung:
 
 # ---------------------------------------------------------------- 4b. TOPIC CLUSTERS
 with tab_topik:
+    tampilkan_tip(LABEL_TAB[1])
     st.caption(f"{metode} mengelompokkan {len(df):,} judul menjadi {k_klaster} topik berdasarkan vektor TF-IDF. "
                "Nama topik = tiga kata berbobot terbesar di komponennya. Ganti metode atau jumlah topik di sidebar.")
     c1, c2 = st.columns([3, 2])
@@ -407,6 +419,7 @@ terwakili dan ukuran topik jauh lebih seimbang. Latihan 7 memperbaiki K-Means de
 
 # ---------------------------------------------------------------- 4c. KEYWORD TRENDS
 with tab_kata:
+    tampilkan_tip(LABEL_TAB[2])
     st.caption("Berapa judul per bulan yang memuat kata tertentu. Kata dicocokkan utuh pada teks yang sudah dibersihkan.")
     frek_semua = analisis.frekuensi_kata(df["teks_tfidf"], n=400)
     bawaan = [k for k in ["vaksin", "gempa", "prabowo", "jokowi", "bansos", "pemilu", "china", "israel"] if k in frek_semua][:6]
@@ -464,6 +477,7 @@ Hanya kata dengan total ≥ 8 kemunculan yang ikut, agar nama langka yang muncul
 
 # ---------------------------------------------------------------- 4d. SIMILARITY CHECK
 with tab_cek:
+    tampilkan_tip(LABEL_TAB[3])
     st.markdown(
         "Tempel sebuah klaim atau judul berita yang mencurigakan. Aplikasi mencari artikel cek fakta yang **paling mirip** "
         "di arsip dan menunjukkan topik terdekatnya. **Ini bukan vonis benar/salah**: hoaks sering lahir kembali dengan kata "
@@ -526,6 +540,7 @@ mahal" dianggap berbeda. Latihan 8 mengganti TF-IDF dengan *sentence embedding* 
 
 # ---------------------------------------------------------------- 4e. MODUS
 with tab_modus:
+    tampilkan_tip(LABEL_TAB[4])
     st.caption("Bagaimana bentuk hoaks berubah: label pemeriksa fakta, format unggahan yang disebut di judul, dan kategori per tahun.")
     c1, c2 = st.columns(2)
     with c1:
@@ -618,6 +633,7 @@ with tab_modus:
 
 # ---------------------------------------------------------------- 4f. DATA & SOURCES
 with tab_data:
+    tampilkan_tip(LABEL_TAB[5])
     st.markdown(
         """
 | Data | Sumber | Keterangan |
@@ -655,6 +671,7 @@ Rincian lisensi dan keterbatasan ada di [`data/SUMBER_DATA.md`](https://github.c
 
 # ---------------------------------------------------------------- 4g. HOW IT WORKS
 with tab_cara:
+    tampilkan_tip(LABEL_TAB[6])
     # APA: cakupan dan umur setiap dataset. MENGAPA: rincian dari lencana 🕒 di sidebar.
     with st.expander("📅 Cakupan & kesegaran data"):
         st.caption("Tanggal terakhir tiap dataset dibanding hari ini. Status mengikuti jadwal pembaruan sumbernya: "
