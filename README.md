@@ -42,6 +42,16 @@ Arsip Turnbackhoax memberi bahan untuk menjawabnya: setiap artikel punya label (
 `[KLARIFIKASI]`), kategori, dan tanggal. Proyek ini sekaligus menjadi latihan NLP dasar yang jujur: pembersihan teks
 bahasa Indonesia, TF-IDF, klasterisasi tak terawasi, dan pencarian kemiripan, tanpa model besar dan tanpa API berbayar.
 
+## 🚀 Mulai dari sini
+
+**Hoaks apa yang paling sering beredar, dan apakah sebuah klaim pernah dibantah?** Buka aplikasinya, lalu coba tiga langkah ini:
+
+1. **📡 Radar**: Lihat kata dan tokoh yang paling sering muncul dalam hoaks yang sudah dibantah.
+2. **🧩 Topic clusters**: Pilih satu topik untuk membaca judul-judul hoaks di kelompok itu.
+3. **🔍 Similarity check**: Tempel satu klaim untuk mencari hoaks serupa yang pernah dibantah.
+
+Langkah yang sama juga tampil di aplikasi, di expander **🚀 Mulai dari sini** di atas deretan tab.
+
 ## Fitur
 
 | Tab | Isi |
