@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use this app, its code, or its numbers, please cite it as below and credit the original data sources listed in references."
+type: software
+title: "Disinfo Radar"
+abstract: "Every lie leaves a fingerprint. Ribuan artikel cek fakta Indonesia dikelompokkan jadi topik dengan TF-IDF + NMF: topik yang naik, scam yang menggantikan pesan berantai, dan hoaks lama di balik klaim baru. Python · scikit-learn · Plotly · Streamlit"
+authors:
+  - alias: "Avalon2222"
+repository-code: "https://github.com/Avalon2222/disinfo-radar"
+url: "https://hoax-radar.streamlit.app"
+license: MIT
+date-released: "2026-11-05"
+keywords:
+  - "data-visualization"
+  - "disinformation"
+  - "fact-checking"
+  - "hoax"
+  - "indonesia"
+  - "nlp"
+  - "nmf"
+  - "open-data"
+references:
+  - type: data
+    title: "Turnbackhoax.id: arsip artikel cek fakta"
+    authors:
+      - name: "Mafindo (Masyarakat Antifitnah Indonesia)"
+    url: "https://turnbackhoax.id/"

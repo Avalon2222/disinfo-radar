@@ -184,6 +184,18 @@ disinfo-radar/
   tren tidak bergantung pada satu lembaga.
 - Pendeteksi lonjakan otomatis per topik dan pengait ke peristiwa (pemilu, bencana, kebijakan).
 
+## 📚 Cara mengutip
+
+Kalau angka, grafik, atau kode dari proyek ini kamu pakai di tulisan, presentasi, atau laporan, kutip seperti ini (gaya APA):
+
+> Avalon2222. (2026). Disinfo Radar [Perangkat lunak]. GitHub. https://github.com/Avalon2222/disinfo-radar. Aplikasi web: https://hoax-radar.streamlit.app.
+
+Versi BibTeX, kutipan untuk setiap sumber data, dan tombol unduh `.bib` ada di aplikasi, bagian **📚 Cara mengutip** (satu tempat dengan glosarium). GitHub juga membaca [`CITATION.cff`](CITATION.cff), jadi tombol **Cite this repository** di sidebar repo langsung memberi format APA dan BibTeX.
+
+Yang paling penting tetap sumber aslinya. Sebutkan juga:
+
+- [Turnbackhoax.id: arsip artikel cek fakta](https://turnbackhoax.id/), Mafindo (Masyarakat Antifitnah Indonesia). Lisensi: Hak cipta Mafindo, hanya metadata yang disimpan
+
 ## Lisensi
 
 Kode: MIT. Data mengikuti ketentuan sumbernya (lihat `data/SUMBER_DATA.md`).
