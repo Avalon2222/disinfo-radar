@@ -1,0 +1,20 @@
+{
+  "dibuat": "2026-12-09T13:15:27+07:00",
+  "berkas": {
+    "hoaks_turnbackhoax.csv": {
+      "nama": "hoaks_turnbackhoax.csv",
+      "ukuran": 3998332,
+      "baris": 14786,
+      "kolom": [
+        "id",
+        "tanggal",
+        "judul",
+        "label",
+        "kategori",
+        "ringkasan",
+        "url"
+      ],
+      "sidik": "4c907d05ede0"
+    }
+  }
+}
