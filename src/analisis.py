@@ -24,6 +24,7 @@ from sklearn.decomposition import NMF
 from sklearn.feature_extraction.text import TfidfVectorizer
 
 from src import muat_data, teks
+from src.angka_singkat import ribuan
 
 
 # ----------------------------------------------------------------------------
@@ -458,7 +459,7 @@ def temuan_cepat(df: pd.DataFrame) -> list[str]:
     kat = df["kategori"].value_counts()
     kat = kat.reindex(sorted(kat.index, key=lambda k: (-kat[k], k)))
     if not kat.empty:
-        temuan.append(f"Kategori terbanyak: **{kat.index[0]}** ({kat.iloc[0]:,} artikel, {100 * kat.iloc[0] / len(df):.0f}%).")
+        temuan.append(f"Kategori terbanyak: **{kat.index[0]}** ({ribuan(kat.iloc[0])} artikel, {100 * kat.iloc[0] / len(df):.0f}%).")
     tahun = sorted(df["tahun"].dropna().astype(int).unique())
     if len(tahun) >= 2:
         porsi = {t: 100 * (df.loc[df["tahun"] == t, "label_kelompok"] == "Penipuan").mean() for t in tahun[-2:]}
@@ -467,5 +468,5 @@ def temuan_cepat(df: pd.DataFrame) -> list[str]:
         temuan.append(f"Porsi label Penipuan {arah}: {lama:.0f}% di {tahun[-2]} → {baru:.0f}% di {tahun[-1]}.")
     tokoh = tokoh_dicatut(df, n=1)
     if not tokoh.empty:
-        temuan.append(f"Tokoh yang paling sering disebut di judul: **{tokoh.loc[0, 'tokoh']}** ({tokoh.loc[0, 'artikel']:,} artikel).")
+        temuan.append(f"Tokoh yang paling sering disebut di judul: **{tokoh.loc[0, 'tokoh']}** ({ribuan(tokoh.loc[0, 'artikel'])} artikel).")
     return temuan

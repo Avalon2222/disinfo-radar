@@ -8,6 +8,7 @@ from __future__ import annotations
 import pandas as pd
 
 from src import analisis
+from src.angka_singkat import ribuan
 from src.muat_data import URUTAN_LABEL
 
 
@@ -63,7 +64,7 @@ def laporan_markdown(df: pd.DataFrame, rentang: tuple[int, int], n_teratas: int 
         return "\n".join(baris)
     tanggal = pd.to_datetime(df["tanggal"], errors="coerce")
     baris += [
-        f"- Artikel cek fakta: **{len(df):,}** ({tanggal.min():%d %b %Y} – {tanggal.max():%d %b %Y})",
+        f"- Artikel cek fakta: **{ribuan(len(df))}** ({tanggal.min():%d %b %Y} – {tanggal.max():%d %b %Y})",
         f"- Kategori berbeda: **{df['kategori'].nunique()}**; format judul terbanyak: **{df['format'].mode().iloc[0] if 'format' in df.columns and df['format'].notna().any() else '-'}**",
     ]
     for kalimat in analisis.temuan_cepat(df):
@@ -71,15 +72,15 @@ def laporan_markdown(df: pd.DataFrame, rentang: tuple[int, int], n_teratas: int 
     if "label_kelompok" in df.columns:
         label = df["label_kelompok"].value_counts().reindex(URUTAN_LABEL).dropna().astype(int)
         baris += ["", "## Sebaran label", "", "| Label | Artikel | Porsi |", "|---|---|---|"]
-        baris += [f"| {nama} | {v:,} | {v / len(df) * 100:.0f}% |" for nama, v in label.items() if v > 0]
+        baris += [f"| {nama} | {ribuan(v)} | {v / len(df) * 100:.0f}% |" for nama, v in label.items() if v > 0]
     kategori = df["kategori"].value_counts()
     kategori = kategori.reindex(sorted(kategori.index, key=lambda k: (-kategori[k], k))).head(n_teratas)
     baris += ["", "## Kategori teratas", "", "| Kategori | Artikel |", "|---|---|"]
-    baris += [f"| {nama} | {v:,} |" for nama, v in kategori.items()]
+    baris += [f"| {nama} | {ribuan(v)} |" for nama, v in kategori.items()]
     tokoh = analisis.tokoh_dicatut(df, n=n_teratas)
     if not tokoh.empty:
         baris += ["", "## Tokoh yang paling sering dicatut", "", "| Tokoh | Artikel |", "|---|---|"]
-        baris += [f"| {t.tokoh} | {int(t.artikel):,} |" for t in tokoh.itertuples()]
+        baris += [f"| {t.tokoh} | {ribuan(int(t.artikel))} |" for t in tokoh.itertuples()]
     baris += ["", "_Sumber: arsip turnbackhoax.id (Mafindo); diolah di Disinfo Radar._"]
     return "\n".join(baris)
 
@@ -90,7 +91,7 @@ def teks_bagikan(df: pd.DataFrame, rentang: tuple[int, int], batas: int = 280) -
         return f"Disinfo Radar {rentang[0]}–{rentang[1]}: tidak ada artikel cek fakta yang cocok dengan filter."
     kat = df["kategori"].value_counts()
     kat = kat.reindex(sorted(kat.index, key=lambda k: (-kat[k], k)))
-    teks = f"Disinfo Radar {rentang[0]}–{rentang[1]}: {len(df):,} artikel cek fakta, kategori terbanyak {kat.index[0]} ({kat.iloc[0] / len(df) * 100:.0f}%)."
+    teks = f"Disinfo Radar {rentang[0]}–{rentang[1]}: {ribuan(len(df))} artikel cek fakta, kategori terbanyak {kat.index[0]} ({kat.iloc[0] / len(df) * 100:.0f}%)."
     if "label_kelompok" in df.columns:
         penipuan = (df["label_kelompok"] == "Penipuan").mean() * 100
         teks += f" {penipuan:.0f}% berlabel penipuan."

@@ -61,3 +61,10 @@ def test_teks_bagikan_lengkap_dan_dipotong(df):
 
 def test_teks_bagikan_kosong(df):
     assert "tidak ada artikel" in laporan.teks_bagikan(df.iloc[0:0], (2020, 2020))
+
+
+def test_angka_ribuan_memakai_titik(df):
+    banyak = pd.concat([df] * (1200 // len(df) + 1), ignore_index=True)
+    jumlah = f"1.{len(banyak) - 1000:03d}"
+    assert f"- Artikel cek fakta: **{jumlah}** (" in laporan.laporan_markdown(banyak, (2024, 2026))
+    assert f": {jumlah} artikel cek fakta" in laporan.teks_bagikan(banyak, (2024, 2026))

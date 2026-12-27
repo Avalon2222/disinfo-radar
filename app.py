@@ -29,6 +29,7 @@ from src import (
     konsentrasi, laporan, muat_data, mulai_cepat, paket_data, panduan, pencarian, penyaring, sitasi,
     tabel_silang, tautan, teks,
 )
+from src.angka_singkat import ribuan
 from src.muat_data import URUTAN_LABEL, WARNA_LABEL, WARNA_UTAMA
 
 # ----------------------------------------------------------------------------
@@ -195,7 +196,7 @@ with st.sidebar:
     st.caption("🔗 Filter tersimpan di alamat halaman. Salin URL untuk membagikan tampilan ini.")
 
     mode_belajar = st.toggle("🎓 Learning mode", value=False, help="Tampilkan rumus dan potongan kode di setiap bagian.")
-    st.caption(f"Arsip: {len(df_arsip):,} artikel, {df_arsip['tanggal'].min():%d %b %Y} – {TANGGAL_SNAPSHOT:%d %b %Y}. "
+    st.caption(f"Arsip: {ribuan(len(df_arsip))} artikel, {df_arsip['tanggal'].min():%d %b %Y} – {TANGGAL_SNAPSHOT:%d %b %Y}. "
                "Perbarui dengan `python scripts/kumpulkan_data.py`.")
 
 df = df_arsip[(df_arsip["tahun"].between(*rentang)) & (df_arsip["kategori"].isin(kategori_pilih))].reset_index(drop=True)
@@ -230,11 +231,11 @@ if kat_top.empty:
     kat_top = df["kategori"].value_counts()
 
 m1, m2, m3, m4, m5 = st.columns(5)
-m1.metric("Artikel cek fakta", f"{len(df):,}", help="Jumlah artikel dalam filter yang dipilih.")
-m2.metric("30 hari terakhir", f"{len(bln_ini):,}", delta=f"{len(bln_ini) - len(bln_lalu):+d} vs 30 hari sebelumnya",
+m1.metric("Artikel cek fakta", ribuan(len(df)), help="Jumlah artikel dalam filter yang dipilih.")
+m2.metric("30 hari terakhir", ribuan(len(bln_ini)), delta=f"{len(bln_ini) - len(bln_lalu):+d} vs 30 hari sebelumnya",
           help=f"Dihitung dari artikel terakhir di arsip ({akhir:%d %b %Y}).")
 m3.metric("Topik terbesar", URUTAN_TOPIK[0].split(" · ")[0], f"{ringkas.iloc[0]['persen']}% artikel · {URUTAN_TOPIK[0]}",
-          delta_color="off", help=f"Klaster terbesar: {URUTAN_TOPIK[0]} ({ringkas.iloc[0]['jumlah']:,} artikel).")
+          delta_color="off", help=f"Klaster terbesar: {URUTAN_TOPIK[0]} ({ribuan(ringkas.iloc[0]['jumlah'])} artikel).")
 m4.metric("Kategori teratas", kat_top.index[0], f"{100 * kat_top.iloc[0] / len(df):.0f}% artikel", delta_color="off",
           help="Kategori resmi Turnbackhoax; artikel tanpa kategori ('Lainnya') tidak dihitung di sini.")
 m5.metric("Porsi penipuan (scam)", f"{porsi_penipuan_12:.0f}%", f"{porsi_penipuan_12 - porsi_penipuan:+.0f} poin vs rata-rata",
@@ -309,7 +310,7 @@ with tab_radar:
             wc = WordCloud(width=1100, height=520, background_color="#0b0f17", colormap="cool", max_words=150,
                            prefer_horizontal=0.9, random_state=7).generate_from_frequencies(frek)
             st.image(wc.to_array(), width="stretch",
-                     caption=f"Word cloud {len(df_wc):,} judul ({jendela.lower()}); ukuran = jumlah judul yang memuat kata itu.")
+                     caption=f"Word cloud {ribuan(len(df_wc))} judul ({jendela.lower()}); ukuran = jumlah judul yang memuat kata itu.")
     with c2:
         top = pd.DataFrame(list(frek.items())[:20], columns=["Kata", "Judul"])
         fig = px.bar(top, x="Judul", y="Kata", orientation="h", color_discrete_sequence=[WARNA_UTAMA], title="20 kata teratas")
@@ -382,7 +383,7 @@ Setiap judul melewati `src/teks.py` sebelum dihitung:
 # ---------------------------------------------------------------- 4b. TOPIC CLUSTERS
 with tab_topik:
     tampilkan_tip(LABEL_TAB[1])
-    st.caption(f"{metode} mengelompokkan {len(df):,} judul menjadi {k_klaster} topik berdasarkan vektor TF-IDF. "
+    st.caption(f"{metode} mengelompokkan {ribuan(len(df))} judul menjadi {k_klaster} topik berdasarkan vektor TF-IDF. "
                "Nama topik = tiga kata berbobot terbesar di komponennya. Ganti metode atau jumlah topik di sidebar.")
     c1, c2 = st.columns([3, 2])
     with c1:
@@ -425,7 +426,7 @@ with tab_topik:
         fig.update_layout(xaxis_title=None)
         aksesibel.tampilkan_grafik(st, "g9", rapikan(fig, 300), width="stretch")
     with c2:
-        st.markdown(f"**{len(sub):,} artikel**, {sub['tanggal'].min():%b %Y} – {sub['tanggal'].max():%b %Y}. Contoh terbaru:")
+        st.markdown(f"**{ribuan(len(sub))} artikel**, {sub['tanggal'].min():%b %Y} – {sub['tanggal'].max():%b %Y}. Contoh terbaru:")
         st.dataframe(tautan_judul(sub.head(40)), hide_index=True, width="stretch", height=640, column_config=KONFIG_TABEL)
 
     if mode_belajar:
@@ -705,7 +706,7 @@ Rincian lisensi dan keterbatasan ada di [`data/SUMBER_DATA.md`](https://github.c
     cari = st.text_input("Cari di judul atau ringkasan", placeholder="misal: pertalite, vaksin chip",
                          help="Semua kata harus muncul, urutannya bebas.")
     tampil = analisis.cari_artikel(df, cari)
-    st.markdown(f"**{len(tampil):,} artikel** dalam filter saat ini" + (f" yang memuat \"{cari.strip()}\"" if cari.strip() else ""))
+    st.markdown(f"**{ribuan(len(tampil))} artikel** dalam filter saat ini" + (f" yang memuat \"{cari.strip()}\"" if cari.strip() else ""))
     tabel = tautan_judul(tampil)
     tabel.insert(4, "Topik", tampil["topik"].values)
     tabel.insert(5, "Format", tampil["format"].values)
