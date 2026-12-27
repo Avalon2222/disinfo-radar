@@ -254,3 +254,24 @@ def test_tabel_silang_bawaan_lalu_pasangan_contoh(app):
     teks = tabel_silang.tabel_teks(hasil, mode)
     assert list(blok.dataframe[0].value[tabel_silang.CONTOH[0]]) == list(teks[tabel_silang.CONTOH[0]])
     assert list(blok.dataframe[0].value.iloc[-1]) == list(teks.iloc[-1]), "tampilan persen ikut berganti"
+
+
+def test_konsentrasi_bawaan_lalu_ganti_target(app):
+    from src import konsentrasi
+    blok = next(e for e in app.expander if e.label == konsentrasi.JUDUL)
+    assert blok.caption[0].value == konsentrasi.PENGANTAR
+    tabel = konsentrasi.muat_berkas_konsentrasi()
+    assert app.selectbox(key="konsentrasi_berkas").options == list(tabel)
+    df = tabel[konsentrasi.BERKAS_CONTOH]
+    pilihan = konsentrasi.bawaan(df)
+    assert (app.selectbox(key="konsentrasi_kategori").value, app.selectbox(key="konsentrasi_ukuran").value) == pilihan[:2]
+    assert app.radio(key="konsentrasi_target").value == konsentrasi.TARGET
+    hasil = konsentrasi.hitung(df, *pilihan)
+    assert blok.caption[1].value == konsentrasi.teks_ringkasan(hasil)
+    assert len(blok.dataframe[0].value) == hasil.kunci
+    app.radio(key="konsentrasi_target").set_value(50).run()
+    assert not app.exception
+    blok = next(e for e in app.expander if e.label == konsentrasi.JUDUL)
+    hasil = konsentrasi.hitung(df, *pilihan, target=50)
+    assert blok.caption[1].value == konsentrasi.teks_ringkasan(hasil), "ringkasan mengikuti target terpilih"
+    assert len(blok.dataframe[0].value) == hasil.kunci
