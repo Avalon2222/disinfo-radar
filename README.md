@@ -379,8 +379,8 @@ dipotong dengan catatan di daftar isi. Isi yang sama selalu menghasilkan berkas 
 Buku kerja yang sama bisa dibuat dan diperiksa dari terminal:
 
 ```bash
-python -m src.ekspor_excel                       # tulis -semua-tabel.xlsx
-python -m src.ekspor_excel --cek -semua-tabel.xlsx   # cocokkan isi lembar dengan data/ saat ini
+python -m src.ekspor_excel                       # tulis disinfo-radar-semua-tabel.xlsx
+python -m src.ekspor_excel --cek disinfo-radar-semua-tabel.xlsx   # cocokkan isi lembar dengan data/ saat ini
 ```
 
 ## 📦 Paket data lengkap
